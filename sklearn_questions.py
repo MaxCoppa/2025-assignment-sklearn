@@ -62,7 +62,7 @@ from sklearn.utils.validation import validate_data
 from sklearn.metrics.pairwise import pairwise_distances
 
 
-def calculate_mode(arr):
+def _calculate_mode(arr):
     modes = []
     for sub_arr in arr:
         vals = {}
@@ -83,7 +83,7 @@ def calculate_mode(arr):
     return np.array(modes)
 
 
-def validate_classif(y):
+def _validate_classif(y):
 
     if y.dtype.kind == "f" and np.unique(y).size > 20:
         raise ValueError(
@@ -113,7 +113,7 @@ class KNearestNeighbors(ClassifierMixin, BaseEstimator):
             The current instance of the classifier
         """
         X, y = validate_data(self, X, y)
-        validate_classif(y)
+        _validate_classif(y)
 
         self.classes_ = np.unique(y)
 
@@ -144,7 +144,7 @@ class KNearestNeighbors(ClassifierMixin, BaseEstimator):
         distances = pairwise_distances(X, self.X_)
         indices = np.argsort(distances, axis=1)[:, : self.n_neighbors]
         labels = self.y_[indices]
-        mode = calculate_mode(labels)
+        mode = _calculate_mode(labels)
         return mode
 
     def score(self, X, y):
@@ -166,7 +166,7 @@ class KNearestNeighbors(ClassifierMixin, BaseEstimator):
 
         X, y = validate_data(self, X, y, reset=False)
         y = np.asarray(y)
-        validate_classif(y)
+        _validate_classif(y)
 
         y_pred = self.predict(X)
         return np.mean(y_pred == y)
